@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wasatch Warriors — Spikeball Rankings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <img
+        class="team-logo"
+        src="logo.png"
+        alt="Wasatch Warriors logo"
+        width="200"
+        height="200"
+      />
+      <div class="header-text">
+        <p class="team-name-sub">Wasatch Warriors</p>
+        <h1>Spikeball Rankings</h1>
+        <p class="tagline">Track wins. Climb the ladder.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="leaderboard" role="tab" aria-selected="true">Leaderboard</button>
+      <button class="tab" data-tab="match" role="tab">Log Match</button>
+      <button class="tab" data-tab="players" role="tab">Players</button>
+      <button class="tab" data-tab="history" role="tab">History</button>
+    </nav>
+
+    <!-- Leaderboard -->
+    <section id="leaderboard" class="panel active" role="tabpanel">
+      <div class="panel-header">
+        <h2>Leaderboard</h2>
+        <span id="player-count" class="badge">0 players</span>
+      </div>
+      <p class="hint leaderboard-hint">Sorted by ELO. Your assigned rank shapes how much each match moves ELO — lower ranks beating higher ranks earn bigger gains.</p>
+      <div id="leaderboard-empty" class="empty-state hidden">
+        <p>No players yet. Add your squad on the Players tab.</p>
+      </div>
+      <ol id="leaderboard-list" class="leaderboard"></ol>
+    </section>
+
+    <!-- Log Match -->
+    <section id="match" class="panel" role="tabpanel">
+      <h2>Log a Match</h2>
+      <p class="hint">2v2 spikeball — pick four players and who won.</p>
+      <form id="match-form" class="match-form">
+        <div class="teams">
+          <fieldset class="team-fieldset">
+            <legend>Team 1</legend>
+            <label>
+              Player 1
+              <select name="t1p1" required></select>
+            </label>
+            <label>
+              Player 2
+              <select name="t1p2" required></select>
+            </label>
+          </fieldset>
+          <div class="vs">VS</div>
+          <fieldset class="team-fieldset">
+            <legend>Team 2</legend>
+            <label>
+              Player 1
+              <select name="t2p1" required></select>
+            </label>
+            <label>
+              Player 2
+              <select name="t2p2" required></select>
+            </label>
+          </fieldset>
+        </div>
+        <fieldset class="winner-fieldset">
+          <legend>Winner</legend>
+          <label class="radio-card">
+            <input type="radio" name="winner" value="1" required />
+            <span>Team 1 wins</span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="winner" value="2" required />
+            <span>Team 2 wins</span>
+          </label>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Record Match</button>
+      </form>
+      <p id="match-error" class="error hidden"></p>
+    </section>
+
+    <!-- Players -->
+    <section id="players" class="panel" role="tabpanel">
+      <h2>Players</h2>
+      <p class="hint">Set each player’s <strong>rank</strong> (#1 = best). This drives ELO math — if #3 &amp; #4 beat #1 &amp; #2, they get a bigger ELO boost.</p>
+      <form id="add-player-form" class="add-player-card">
+        <label class="field-label" for="player-name">New player name</label>
+        <input
+          type="text"
+          id="player-name"
+          class="player-name-input"
+          placeholder="e.g. Alex Martinez"
+          maxlength="40"
+          required
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="name-preview" id="name-preview" aria-live="polite">
+          <span class="name-preview-label">You’re adding:</span>
+          <strong id="name-preview-text" class="name-preview-text">—</strong>
+        </p>
+        <button type="submit" class="btn btn-primary">Add Player</button>
+      </form>
+      <p id="player-error" class="error hidden"></p>
+      <ul id="player-list" class="player-list"></ul>
+      <div id="players-empty" class="empty-state">
+        <p>Add at least 4 players to start logging matches.</p>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section id="history" class="panel" role="tabpanel">
+      <div class="panel-header">
+        <h2>Match History</h2>
+        <button id="clear-history" class="btn btn-ghost btn-sm hidden" type="button">Clear all</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <div id="history-empty" class="empty-state">
+        <p>No matches recorded yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
