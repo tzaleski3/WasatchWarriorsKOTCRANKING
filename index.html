@@ -126,6 +126,12 @@
         <h2>Match History</h2>
         <button id="clear-history" class="btn btn-ghost btn-sm hidden" type="button">Clear all</button>
       </div>
+      <div class="data-tools">
+        <button id="export-data" class="btn btn-ghost btn-sm" type="button">Export Data</button>
+        <label class="btn btn-ghost btn-sm import-btn" for="import-data-file">Import Data</label>
+        <input id="import-data-file" type="file" accept="application/json" hidden />
+      </div>
+      <p class="hint data-tools-hint">Use Export on your old app, then Import on Vercel.</p>
       <ul id="history-list" class="history-list"></ul>
       <div id="history-empty" class="empty-state">
         <p>No matches recorded yet.</p>

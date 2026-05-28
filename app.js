@@ -147,6 +147,8 @@ const matchError = document.getElementById('match-error');
 const historyList = document.getElementById('history-list');
 const historyEmpty = document.getElementById('history-empty');
 const clearHistoryBtn = document.getElementById('clear-history');
+const exportDataBtn = document.getElementById('export-data');
+const importDataInput = document.getElementById('import-data-file');
 const toast = document.getElementById('toast');
 
 // --- Tabs ---
@@ -475,6 +477,79 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function exportData() {
+  const snapshot = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: {
+      players: state.players,
+      matches: state.matches,
+    },
+  };
+  const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `wasatch-warriors-data-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Data exported');
+}
+
+function normalizeImportedData(parsed) {
+  const payload = parsed && parsed.data ? parsed.data : parsed;
+  if (!payload || typeof payload !== 'object') return null;
+  if (!Array.isArray(payload.players) || !Array.isArray(payload.matches)) return null;
+
+  const players = payload.players.map((p) => normalizePlayer(p));
+  const validIds = new Set(players.map((p) => p.id));
+  const matches = payload.matches.filter((m) => {
+    return (
+      m &&
+      Array.isArray(m.team1) &&
+      Array.isArray(m.team2) &&
+      m.team1.length === 2 &&
+      m.team2.length === 2 &&
+      (m.winner === 1 || m.winner === 2) &&
+      m.team1.every((id) => validIds.has(id)) &&
+      m.team2.every((id) => validIds.has(id))
+    );
+  });
+
+  return { players, matches };
+}
+
+function importDataFromFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const imported = normalizeImportedData(parsed);
+      if (!imported) {
+        showToast('Invalid data file');
+        return;
+      }
+
+      state.players = imported.players;
+      state.matches = imported.matches;
+      saveState();
+      render();
+      showToast('Data imported successfully');
+    } catch (_) {
+      showToast('Could not read data file');
+    } finally {
+      importDataInput.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
 // --- Actions ---
 playerNameInput.addEventListener('input', updateNamePreview);
 updateNamePreview();
@@ -598,6 +673,12 @@ clearHistoryBtn.addEventListener('click', () => {
   saveState();
   render();
   showToast('History cleared — ELO and records reset');
+});
+
+exportDataBtn.addEventListener('click', exportData);
+importDataInput.addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  importDataFromFile(file);
 });
 
 render();

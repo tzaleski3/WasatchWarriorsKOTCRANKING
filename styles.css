@@ -625,6 +625,22 @@ body {
   color: var(--blue);
 }
 
+.data-tools {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.data-tools-hint {
+  margin-bottom: 0.9rem;
+}
+
+.import-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* Buttons */
 .btn {
   font-family: inherit;
